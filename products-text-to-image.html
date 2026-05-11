@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文字转图片 - 小炸炸儿的不日常</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">小炸炸儿的不日常</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">首页</a></li>
+                <li class="nav-dropdown">
+                    <a href="about.html">关于我</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="resume.html">个人简历</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="articles.html">文章</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="articles-essay.html">随笔记录</a></li>
+                        <li><a href="articles-long.html">长文记录</a></li>
+                        <li><a href="articles-beautiful.html">美文记录</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="videos.html">视听资料</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="videos-collection.html">视频合集</a></li>
+                        <li><a href="videos-photos.html">图片合集</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="products.html">产品</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="products-assistant.html">生活工作小助手</a></li>
+                        <li><a href="products-leisure.html">吃吃喝喝玩玩</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">文字转图片</h1>
+            <p class="hero-subtitle">将文字转换成精美图片，支持多种样式和背景</p>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="text-to-image-section">
+            <div class="converter-container">
+                <div class="converter-left">
+                    <h3 class="panel-title">输入文字</h3>
+                    <textarea 
+                        id="textInput" 
+                        placeholder="在这里输入你想要转换成图片的文字..."
+                        rows="8"
+                        class="text-input">今天也要元气满满！✨</textarea>
+                    
+                    <div class="style-options">
+                        <div class="option-group">
+                            <label>字体大小:</label>
+                            <select id="fontSize">
+                                <option value="24">24px</option>
+                                <option value="32">32px</option>
+                                <option value="40" selected>40px</option>
+                                <option value="48">48px</option>
+                                <option value="56">56px</option>
+                            </select>
+                        </div>
+                        <div class="option-group">
+                            <label>文字颜色:</label>
+                            <input type="color" id="textColor" value="#333333">
+                        </div>
+                        <div class="option-group">
+                            <label>背景颜色:</label>
+                            <input type="color" id="bgColor" value="#ffffff">
+                        </div>
+                        <div class="option-group">
+                            <label>背景模板:</label>
+                            <select id="bgTemplate">
+                                <option value="none">纯色背景</option>
+                                <option value="gradient1">渐变紫</option>
+                                <option value="gradient2">渐变蓝</option>
+                                <option value="gradient3">渐变粉</option>
+                                <option value="gradient4">渐变绿</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button id="generateBtn" class="generate-btn">生成图片</button>
+                </div>
+
+                <div class="converter-right">
+                    <h3 class="panel-title">预览效果</h3>
+                    <div class="preview-area" id="previewArea">
+                        <canvas id="outputCanvas"></canvas>
+                    </div>
+                    <button id="downloadBtn" class="download-btn" style="display: none;">下载图片</button>
+                </div>
+            </div>
+
+            <div class="preset-cards">
+                <h3 class="preset-title">快速预设</h3>
+                <div class="preset-grid">
+                    <div class="preset-card" data-preset="quote">
+                        <div class="preset-preview">
+                            <span class="preset-icon">💬</span>
+                        </div>
+                        <span class="preset-name">语录风格</span>
+                    </div>
+                    <div class="preset-card" data-preset="memo">
+                        <div class="preset-preview">
+                            <span class="preset-icon">📝</span>
+                        </div>
+                        <span class="preset-name">备忘录风格</span>
+                    </div>
+                    <div class="preset-card" data-preset="poster">
+                        <div class="preset-preview">
+                            <span class="preset-icon">🎨</span>
+                        </div>
+                        <span class="preset-name">海报风格</span>
+                    </div>
+                    <div class="preset-card" data-preset="minimal">
+                        <div class="preset-preview">
+                            <span class="preset-icon">✨</span>
+                        </div>
+                        <span class="preset-name">简约风格</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2024 小炸炸儿的不日常. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const textInput = document.getElementById('textInput');
+            const fontSize = document.getElementById('fontSize');
+            const textColor = document.getElementById('textColor');
+            const bgColor = document.getElementById('bgColor');
+            const bgTemplate = document.getElementById('bgTemplate');
+            const generateBtn = document.getElementById('generateBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const previewArea = document.getElementById('previewArea');
+            const canvas = document.getElementById('outputCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const gradients = {
+                gradient1: ['#667eea', '#764ba2'],
+                gradient2: ['#6366f1', '#06b6d4'],
+                gradient3: ['#ec4899', '#f472b6'],
+                gradient4: ['#10b981', '#34d399']
+            };
+
+            function drawCanvas() {
+                const text = textInput.value || '请输入文字';
+                const size = parseInt(fontSize.value);
+                const width = 400;
+                const height = 300;
+
+                canvas.width = width;
+                canvas.height = height;
+
+                const template = bgTemplate.value;
+                if (template !== 'none') {
+                    const gradient = ctx.createLinearGradient(0, 0, width, height);
+                    gradient.addColorStop(0, gradients[template][0]);
+                    gradient.addColorStop(1, gradients[template][1]);
+                    ctx.fillStyle = gradient;
+                } else {
+                    ctx.fillStyle = bgColor.value;
+                }
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.font = `${size}px sans-serif`;
+                ctx.fillStyle = textColor.value;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const lines = wrapText(ctx, text, width - 40);
+                const lineHeight = size + 10;
+                const startY = (height - (lines.length - 1) * lineHeight) / 2;
+
+                lines.forEach((line, i) => {
+                    ctx.fillText(line, width / 2, startY + i * lineHeight);
+                });
+
+                downloadBtn.style.display = 'block';
+            }
+
+            function wrapText(ctx, text, maxWidth) {
+                const words = text.split('');
+                const lines = [];
+                let currentLine = '';
+
+                words.forEach(word => {
+                    const testLine = currentLine + word;
+                    const metrics = ctx.measureText(testLine);
+                    if (metrics.width > maxWidth && currentLine) {
+                        lines.push(currentLine);
+                        currentLine = word;
+                    } else {
+                        currentLine = testLine;
+                    }
+                });
+                lines.push(currentLine);
+                return lines;
+            }
+
+            generateBtn.addEventListener('click', drawCanvas);
+
+            downloadBtn.addEventListener('click', function() {
+                const link = document.createElement('a');
+                link.download = 'text-image.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+
+            document.querySelectorAll('.preset-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const preset = this.dataset.preset;
+                    switch(preset) {
+                        case 'quote':
+                            bgTemplate.value = 'gradient1';
+                            textColor.value = '#ffffff';
+                            fontSize.value = '32';
+                            break;
+                        case 'memo':
+                            bgTemplate.value = 'none';
+                            bgColor.value = '#fef3c7';
+                            textColor.value = '#92400e';
+                            fontSize.value = '28';
+                            break;
+                        case 'poster':
+                            bgTemplate.value = 'gradient3';
+                            textColor.value = '#ffffff';
+                            fontSize.value = '40';
+                            break;
+                        case 'minimal':
+                            bgTemplate.value = 'none';
+                            bgColor.value = '#ffffff';
+                            textColor.value = '#1f2937';
+                            fontSize.value = '48';
+                            break;
+                    }
+                    drawCanvas();
+                });
+            });
+
+            drawCanvas();
+        });
+    </script>
+</body>
+</html>

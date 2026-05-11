@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>随机吃饭转盘 | 今天吃什么</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <style>
+        /* 转盘核心样式 */
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            border: 8px solid #fff;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 20px 20px 30px;
+        }
+        .wheel-segment span {
+            transform: rotate(45deg);
+            text-align: center;
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            max-width: 70px;
+            font-size: 12px;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: 50%;
+            left: -5px;
+            transform: translateY(-50%) rotate(90deg);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-bottom: 30px solid #ef4444;
+            z-index: 10;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            z-index: 5;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: #ef4444;
+        }
+        
+        /* 动画效果 */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .btn-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-50 to-rose-50 min-h-screen py-8 px-4">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <!-- 标题 -->
+        <div class="text-center mb-8">
+            <h1 class="text-[clamp(1.5rem,4vw,2rem)] font-bold text-rose-600 mb-2">
+                <i class="fa fa-cutlery mr-2"></i>今天吃什么？
+            </h1>
+            <p class="text-gray-500">选择困难症救星 | 随机吃饭转盘</p>
+        </div>
+
+        <!-- 转盘区域 -->
+        <div class="mb-8">
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div id="wheel" class="wheel"></div>
+                <div class="wheel-center">GO</div>
+            </div>
+            
+            <!-- 结果显示 -->
+            <div id="result" class="mt-6 text-center hidden">
+                <div class="bg-rose-50 border border-rose-200 rounded-lg p-4">
+                    <p class="text-gray-600 mb-1">恭喜你抽到！</p>
+                    <p id="resultText" class="text-2xl font-bold text-rose-600"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="flex flex-col gap-4 mb-8">
+            <button id="spinBtn" class="bg-rose-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-rose-700 transition-colors btn-pulse">
+                <i class="fa fa-refresh mr-2"></i>开始转盘
+            </button>
+            
+            <div class="flex gap-2">
+                <input type="text" id="foodInput" placeholder="添加新菜品（如：火锅）" class="flex-1 border border-gray-200 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-rose-200">
+                <button id="addBtn" class="bg-amber-500 text-white px-4 rounded-lg hover:bg-amber-600 transition-colors">
+                    <i class="fa fa-plus"></i>
+                </button>
+            </div>
+            
+            <button id="resetBtn" class="bg-gray-200 text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-300 transition-colors text-sm">
+                <i class="fa fa-repeat mr-1"></i>重置菜品
+            </button>
+        </div>
+
+        <!-- 菜品列表 -->
+        <div class="mt-6">
+            <h3 class="text-gray-700 font-medium mb-2">当前菜品列表</h3>
+            <div id="foodList" class="flex flex-wrap gap-2 max-h-24 overflow-y-auto p-2 border border-gray-100 rounded-lg"></div>
+        </div>
+    </div>
+
+    <script>
+        // 默认菜品列表
+        let foodItems = [
+            "火锅", "烤肉", "麻辣烫", "螺蛳粉", "炸鸡", 
+            "披萨", "寿司", "牛肉面", "汉堡", "米线",
+            "饺子", "烧烤", "酸菜鱼", "麻辣香锅", "盖浇饭"
+        ];
+        
+        // 随机颜色数组（适配不同菜品区块）
+        const colors = [
+            '#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e',
+            '#10b981', '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6',
+            '#a855f7', '#ec4899', '#db2777', '#7c3aed', '#f43f5e'
+        ];
+
+        // DOM元素
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const addBtn = document.getElementById('addBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const foodInput = document.getElementById('foodInput');
+        const foodList = document.getElementById('foodList');
+        const result = document.getElementById('result');
+        const resultText = document.getElementById('resultText');
+        
+        // 是否正在旋转
+        let isSpinning = false;
+        // 旋转角度
+        let currentAngle = 0;
+
+        // 初始化转盘
+        function initWheel() {
+            // 清空转盘
+            wheel.innerHTML = '';
+            // 清空菜品列表
+            foodList.innerHTML = '';
+            
+            const segmentCount = foodItems.length;
+            const anglePerSegment = 360 / segmentCount;
+            
+            // 创建转盘区块
+            foodItems.forEach((item, index) => {
+                // 创建转盘扇区
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+                segment.style.transform = `rotate(${index * anglePerSegment}deg)`;
+                segment.style.backgroundColor = colors[index % colors.length];
+                
+                const text = document.createElement('span');
+                text.textContent = item;
+                segment.appendChild(text);
+                wheel.appendChild(segment);
+                
+                // 添加到菜品列表
+                const foodTag = document.createElement('div');
+                foodTag.className = 'bg-gray-100 text-gray-700 px-2 py-1 rounded text-sm flex items-center';
+                foodTag.innerHTML = `${item} <button class="ml-1 text-gray-400 hover:text-gray-600 remove-btn" data-index="${index}"><i class="fa fa-times"></i></button>`;
+                foodList.appendChild(foodTag);
+            });
+
+            // 绑定删除菜品事件
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    foodItems.splice(index, 1);
+                    initWheel();
+                });
+            });
+        }
+
+        // 旋转转盘
+        function spinWheel() {
+            if (isSpinning || foodItems.length === 0) return;
+            
+            isSpinning = true;
+            spinBtn.disabled = true;
+            spinBtn.classList.remove('btn-pulse');
+            spinBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>转盘ing...';
+            result.classList.add('hidden');
+            
+            // 随机旋转角度（至少5圈 + 随机角度）
+            const randomAngle = 5 * 360 + Math.floor(Math.random() * 360);
+            currentAngle += randomAngle;
+            
+            // 应用旋转
+            wheel.style.transform = `rotate(${currentAngle}deg)`;
+            
+            // 旋转结束后计算结果
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.disabled = false;
+                spinBtn.classList.add('btn-pulse');
+                spinBtn.innerHTML = '<i class="fa fa-refresh mr-2"></i>开始转盘';
+                
+                // 计算最终指向的菜品
+                const normalizedAngle = currentAngle % 360;
+                const segmentCount = foodItems.length;
+                const anglePerSegment = 360 / segmentCount;
+                const selectedIndex = Math.floor((360 - normalizedAngle) % 360 / anglePerSegment);
+                const selectedFood = foodItems[selectedIndex];
+                
+                // 显示结果
+                resultText.textContent = selectedFood;
+                result.classList.remove('hidden');
+                
+                // 轻微震动效果
+                result.classList.add('animate-bounce');
+                setTimeout(() => {
+                    result.classList.remove('animate-bounce');
+                }, 1000);
+                
+            }, 5000);
+        }
+
+        // 添加菜品
+        function addFood() {
+            const newFood = foodInput.value.trim();
+            if (newFood && !foodItems.includes(newFood)) {
+                foodItems.push(newFood);
+                foodInput.value = '';
+                initWheel();
+            } else if (foodItems.includes(newFood)) {
+                alert('这个菜品已经在列表里啦！');
+            } else {
+                alert('请输入有效的菜品名称！');
+            }
+        }
+
+        // 重置菜品
+        function resetFood() {
+            if (confirm('确定要重置为默认菜品列表吗？')) {
+                foodItems = [
+                    "火锅", "烤肉", "麻辣烫", "螺蛳粉", "炸鸡", 
+                    "披萨", "寿司", "牛肉面", "汉堡", "米线",
+                    "饺子", "烧烤", "酸菜鱼", "麻辣香锅", "盖浇饭"
+                ];
+                initWheel();
+            }
+        }
+
+        // 绑定事件
+        spinBtn.addEventListener('click', spinWheel);
+        addBtn.addEventListener('click', addFood);
+        resetBtn.addEventListener('click', resetFood);
+        foodInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addFood();
+        });
+
+        // 初始化
+        window.addEventListener('load', initWheel);
+    </script>
+</body>
+</html>

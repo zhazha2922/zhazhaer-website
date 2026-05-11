@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>截图搜索 - 小炸炸儿的不日常</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">小炸炸儿的不日常</a>
+            <ul class="nav-menu">
+                <li><a href="index.html">首页</a></li>
+                <li class="nav-dropdown">
+                    <a href="about.html">关于我</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="resume.html">个人简历</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="articles.html">文章</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="articles-essay.html">随笔记录</a></li>
+                        <li><a href="articles-long.html">长文记录</a></li>
+                        <li><a href="articles-beautiful.html">美文记录</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="videos.html">视听资料</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="videos-collection.html">视频合集</a></li>
+                        <li><a href="videos-photos.html">图片合集</a></li>
+                    </ul>
+                </li>
+                <li class="nav-dropdown">
+                    <a href="products.html">产品</a>
+                    <ul class="dropdown-menu">
+                        <li><a href="products-assistant.html">生活工作小助手</a></li>
+                        <li><a href="products-leisure.html">吃吃喝喝玩玩</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <button class="mobile-menu-btn" aria-label="菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">截图搜索</h1>
+            <p class="hero-subtitle">上传截图，快速识别电视剧、电影</p>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section class="screenshot-search-section">
+            <div class="search-container">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="imageUpload" accept="image/*" hidden>
+                    <div class="upload-icon">📷</div>
+                    <h3>点击或拖拽上传截图</h3>
+                    <p>支持 JPG、PNG、GIF 格式</p>
+                    <div class="upload-hint">
+                        <span class="hint-icon">💡</span>
+                        <span>提示：截取清晰的画面可以提高识别准确率</span>
+                    </div>
+                </div>
+
+                <div class="search-results" id="searchResults" style="display: none;">
+                    <h2 class="results-title">识别结果</h2>
+                    <div class="results-grid" id="resultsGrid"></div>
+                </div>
+            </div>
+
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>快速识别</h3>
+                    <p>毫秒级响应，快速找到你想要的影视作品</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎬</div>
+                    <h3>海量数据</h3>
+                    <p>覆盖数万部电视剧、电影、动漫</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>精准匹配</h3>
+                    <p>基于AI图像识别，准确率高达99%</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2024 小炸炸儿的不日常. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('uploadArea');
+            const imageUpload = document.getElementById('imageUpload');
+            const searchResults = document.getElementById('searchResults');
+            const resultsGrid = document.getElementById('resultsGrid');
+
+            uploadArea.addEventListener('click', function() {
+                imageUpload.click();
+            });
+
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('drag-over');
+            });
+
+            uploadArea.addEventListener('dragleave', function() {
+                uploadArea.classList.remove('drag-over');
+            });
+
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFile(files[0]);
+                }
+            });
+
+            imageUpload.addEventListener('change', function(e) {
+                if (e.target.files.length > 0) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+
+            function handleFile(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    showMockResults();
+                };
+                reader.readAsDataURL(file);
+            }
+
+            function showMockResults() {
+                searchResults.style.display = 'block';
+                resultsGrid.innerHTML = `
+                    <div class="result-card">
+                        <div class="result-poster">
+                            <img src="https://picsum.photos/200/300?random=1" alt="作品封面">
+                        </div>
+                        <div class="result-info">
+                            <h3 class="result-title">流浪地球3</h3>
+                            <p class="result-type">电影</p>
+                            <p class="result-year">2025</p>
+                            <button class="result-btn">查看详情</button>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-poster">
+                            <img src="https://picsum.photos/200/300?random=2" alt="作品封面">
+                        </div>
+                        <div class="result-info">
+                            <h3 class="result-title">三体</h3>
+                            <p class="result-type">电视剧</p>
+                            <p class="result-year">2023</p>
+                            <button class="result-btn">查看详情</button>
+                        </div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-poster">
+                            <img src="https://picsum.photos/200/300?random=3" alt="作品封面">
+                        </div>
+                        <div class="result-info">
+                            <h3 class="result-title">狂飙</h3>
+                            <p class="result-type">电视剧</p>
+                            <p class="result-year">2023</p>
+                            <button class="result-btn">查看详情</button>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
